@@ -13,7 +13,6 @@ def open_file(filename: str):
 
     for root, dirs, files in os.walk(DOWNLOADS_PATH):
         for file in files:
-            print(f"Checking: {file}")
             if filename in file.lower():
                 matches.append(os.path.join(root, file))
 

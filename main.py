@@ -1,40 +1,39 @@
-from tools.file_tools import open_downloads,open_file
-from tools.browser_tools import open_website
- 
 from tools.file_tools import open_downloads, open_file
 from tools.browser_tools import open_website
+from utils.llm import get_intent
 
-from tools.file_tools import open_downloads, open_file
-from tools.browser_tools import open_website
+WEBSITE_MAP = {
+    "google": "google.com",
+    "youtube": "youtube.com",
+    "yt": "youtube.com",
+    "github": "github.com",
+    "gmail": "mail.google.com",
+    "chatgpt": "chat.openai.com",
+    "stackoverflow": "stackoverflow.com"
+}
 
 def handle_command(command: str):
-    command = command.lower().strip()
+    intent = get_intent(command)
 
-    # DOWNLOADS
-    if any(word in command for word in ["download", "downloads"]):
+    action = intent.get("action")
+    user_input = intent.get("input")
+
+    print(f"[DEBUG] {intent}")
+
+    if action == "open_downloads":
         open_downloads()
 
-    # YOUTUBE (keep special case)
-    elif any(word in command for word in ["youtube", "yt"]):
-        open_website("youtube.com")
+    elif action == "open_file":
+        open_file(user_input)
 
-    # OPEN FILE
-    elif "open file" in command:
-        filename = command.split("open file", 1)[1].strip()
-        open_file(filename)
-
-    # OPEN ANY WEBSITE
-    elif command.startswith("open"):
-        site = command.replace("open", "").strip()
-
-        if site:
-            domain = site.replace(" ", "") + ".com"
-            open_website(domain)
+    elif action == "open_website":
+        if user_input in WEBSITE_MAP:
+            open_website(WEBSITE_MAP[user_input])
         else:
-            print("Please specify a website")
+            open_website(user_input + ".com")
 
     else:
-        print("Command not recognized")
+        print("Could not understand command")
 
 if __name__ == "__main__":
     while True:
